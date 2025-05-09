@@ -3,6 +3,20 @@
 # Learn more about .gitignore:
 #     https://www.atlassian.com/git/tutorials/saving-changes/gitignore
 
+# Debian package build
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/libtaskmonitor-dbg.substvars
+debian/libtaskmonitor-dbg/
+debian/libtaskmonitor-dev.substvars
+debian/libtaskmonitor-dev/
+debian/libtaskmonitor.substvars
+debian/libtaskmonitor/
+debian/tmp/
+obj-x86_64-linux-gnu/
+
+
 # Build directory
 build/
 cmake-build-debug/

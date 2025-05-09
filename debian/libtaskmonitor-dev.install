@@ -1,0 +1,13 @@
+usr/include/taskmonitor/Collector.pb.h
+usr/include/taskmonitor/Control.pb.h
+usr/include/taskmonitor/Envelope.pb.h
+usr/include/taskmonitor/EnvelopeReader.h
+usr/include/taskmonitor/EnvelopeWriter.h
+usr/include/taskmonitor/Helpers.h
+usr/include/taskmonitor/IAsyncEnvelope.h
+usr/include/taskmonitor/Monitor.pb.h
+usr/include/taskmonitor/taskmonitor.h
+usr/lib/x86_64-linux-gnu/cmake/tkm/tkm-config-relwithdebinfo.cmake
+usr/lib/x86_64-linux-gnu/cmake/tkm/tkm-config.cmake
+usr/lib/x86_64-linux-gnu/libtkm.a
+usr/lib/x86_64-linux-gnu/pkgconfig/libtaskmonitor.pc

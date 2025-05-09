@@ -1,0 +1,34 @@
+Source: libtaskmonitor
+Section: misc
+Priority: optional
+Maintainer: Alin Popa <alin.popa@triboo-tech.ro>
+Build-Depends: debhelper (>=12~),
+               protobuf-compiler,
+               cmake,
+               pkg-config
+Standards-Version: 4.1.3
+
+Package: libtaskmonitor
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends}
+Description: Taskmonitor IPC library
+ Taskmonitor helper library for external IPC.
+
+Package: libtaskmonitor-dbg
+Section: debug
+Priority: optional
+Architecture: any
+Depends: libtaskmonitor (= ${binary:Version}),
+         ${misc:Depends}
+Description: Taskmonitor IPC library (debugging symbols)
+ Debug package for libtaskmonitor.
+
+Package: libtaskmonitor-dev
+Section: devel
+Priority: optional
+Architecture: any
+Depends: libtaskmonitor (= ${binary:Version}),
+         ${misc:Depends}
+Description: Taskmonitor IPC library development extra
+ Taskmonitor IPC library development files.
