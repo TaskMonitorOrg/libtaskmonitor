@@ -9,8 +9,8 @@
  *-
  */
 
+#include <cerrno>
 #include <cstring>
-#include <errno.h>
 #include <stdexcept>
 #include <sys/socket.h>
 #include <sys/types.h>
@@ -30,7 +30,9 @@ EnvelopeWriter::EnvelopeWriter(int fd)
 {
 }
 
-auto EnvelopeWriter::send(const tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status
+auto EnvelopeWriter::send(const tkm::msg::Envelope &envelope,
+                          const struct sockaddr *destAddr,
+                          socklen_t addrLen) -> IAsyncEnvelope::Status
 {
   uint64_t envelopeSize = envelope.ByteSizeLong();
   std::scoped_lock lk(m_mutex);
@@ -40,7 +42,7 @@ auto EnvelopeWriter::send(const tkm::msg::Envelope &envelope) -> IAsyncEnvelope:
   }
 
   if ((envelopeSize + sizeof(uint64_t)) > (sizeof(m_buffer) - m_bufferOffset)) {
-    if (!flushInternal()) {
+    if (!flushInternal(destAddr, addrLen)) {
       return Status::Error;
     }
   }
@@ -62,13 +64,13 @@ auto EnvelopeWriter::send(const tkm::msg::Envelope &envelope) -> IAsyncEnvelope:
   return Status::Ok;
 }
 
-bool EnvelopeWriter::flush()
+auto EnvelopeWriter::flush(const struct sockaddr *destAddr, socklen_t addrLen) -> bool
 {
   std::scoped_lock lk(m_mutex);
-  return flushInternal();
+  return flushInternal(destAddr, addrLen);
 }
 
-bool EnvelopeWriter::flushInternal()
+auto EnvelopeWriter::flushInternal(const struct sockaddr *destAddr, socklen_t addrLen) -> bool
 {
   const auto maxRetry = 4;
   const auto sleepTimeMs = 250;
@@ -77,8 +79,12 @@ bool EnvelopeWriter::flushInternal()
   auto status = true;
 
   while ((sizeToSend > 0) && status) {
-    auto retVal = ::send(
-        m_fd, m_buffer + (m_bufferOffset - sizeToSend), sizeToSend, MSG_DONTWAIT | MSG_NOSIGNAL);
+    auto retVal = ::sendto(m_fd,
+                           m_buffer + (m_bufferOffset - sizeToSend),
+                           sizeToSend,
+                           MSG_DONTWAIT | MSG_NOSIGNAL,
+                           destAddr,
+                           addrLen);
     if (retVal < 0) {
       if (errno == EWOULDBLOCK || (EWOULDBLOCK != EAGAIN && errno == EAGAIN)) {
         if (sendRetry++ < maxRetry) {

@@ -23,12 +23,13 @@ class EnvelopeReader : public IAsyncEnvelope, public std::enable_shared_from_thi
 {
 public:
   explicit EnvelopeReader(int fd);
-
-  auto next(tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status;
-
-public:
   EnvelopeReader(EnvelopeReader const &) = delete;
-  void operator=(EnvelopeReader const &) = delete;
+  auto operator=(EnvelopeReader const &) -> EnvelopeReader & = delete;
+  EnvelopeReader(EnvelopeReader &&) = delete;
+  auto operator=(EnvelopeReader &&) -> EnvelopeReader & = delete;
+  ~EnvelopeReader() = default;
+
+  auto next(tkm::msg::Envelope &envelope, struct sockaddr *destAddr = nullptr, socklen_t addrLen = 0) -> IAsyncEnvelope::Status;
 };
 
 } // namespace tkm

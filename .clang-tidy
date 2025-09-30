@@ -1,1 +1,18 @@
--llvmlibc*
+---
+Checks: '
+          clang-diagnostic-*,
+          clang-analyzer-*,
+          performance-*,
+          hicpp-*,
+          modernize-*,
+          clang-analyzer-*,
+          -cppcoreguidelines-macro-usage,
+          -modernize-macro-to-enum,
+          -modernize-avoid-c-arrays,
+          -performance-enum-size,
+          -hicpp-avoid-c-arrays,
+          -hicpp-no-array-decay,
+          -hicpp-vararg
+        '
+WarningsAsErrors: '*'
+FormatStyle:     file

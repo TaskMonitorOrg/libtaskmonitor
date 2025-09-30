@@ -9,8 +9,8 @@
  *-
  */
 
+#include <cerrno>
 #include <cstring>
-#include <errno.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -27,12 +27,18 @@ EnvelopeReader::EnvelopeReader(int fd)
 {
 }
 
-auto EnvelopeReader::next(tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status
+auto EnvelopeReader::next(tkm::msg::Envelope &envelope,
+                          struct sockaddr *destAddr,
+                          socklen_t addrLen) -> IAsyncEnvelope::Status
 {
   std::scoped_lock lk(m_mutex);
 
-  auto retVal =
-      recv(m_fd, m_buffer + m_bufferOffset, sizeof(m_buffer) - m_bufferOffset, MSG_DONTWAIT);
+  auto retVal = ::recvfrom(m_fd,
+                           m_buffer + m_bufferOffset,
+                           sizeof(m_buffer) - m_bufferOffset,
+                           MSG_DONTWAIT,
+                           destAddr,
+                           &addrLen);
   if (retVal < 0) {
     if (errno == EWOULDBLOCK || (EWOULDBLOCK != EAGAIN && errno == EAGAIN)) {
       if (m_bufferOffset == 0) {

@@ -1,7 +1,7 @@
-cmake_minimum_required(VERSION 3.7.2)
+cmake_minimum_required(VERSION 3.10.0)
 project(libtaskmonitor
         LANGUAGES CXX
-        VERSION 1.1.2
+        VERSION 1.1.3
         DESCRIPTION "TaskMonitor interface library"
 )
 

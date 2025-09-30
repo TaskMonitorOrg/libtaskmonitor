@@ -44,18 +44,18 @@ auto jnkHsh(const char *key) -> uint64_t
 
   for (hash = i = 0; i < strlen(key); ++i) {
     hash += (uint64_t) key[i];
-    hash += (hash << 10);
-    hash ^= (hash >> 6);
+    hash += (hash << 10U);
+    hash ^= (hash >> 6U);
   }
 
-  hash += (hash << 3);
-  hash ^= (hash >> 11);
-  hash += (hash << 15);
+  hash += (hash << 3U);
+  hash ^= (hash >> 11U);
+  hash += (hash << 15U);
 
   return hash;
 }
 
-bool sendCollectorDescriptor(int fd, tkm::msg::collector::Descriptor &descriptor)
+auto sendCollectorDescriptor(int fd, tkm::msg::collector::Descriptor &descriptor) -> bool
 {
   tkm::msg::collector::Message message{};
   tkm::msg::Envelope envelope{};
@@ -89,7 +89,7 @@ bool sendCollectorDescriptor(int fd, tkm::msg::collector::Descriptor &descriptor
   return true;
 }
 
-bool readCollectorDescriptor(int fd, tkm::msg::collector::Descriptor &descriptor)
+auto readCollectorDescriptor(int fd, tkm::msg::collector::Descriptor &descriptor) -> bool
 {
   tkm::msg::collector::Message message{};
   tkm::msg::Envelope envelope{};
@@ -139,10 +139,10 @@ auto readLink(std::string const &path) -> std::string
   ssize_t len = ::readlink(path.c_str(), buff, sizeof(buff) - 1);
 
   if (len > 0) {
-    return std::string(buff);
+    return buff;
   }
 
-  return std::string("NA");
+  return {"NA"};
 }
 
 auto getContextId(pid_t pid) -> uint64_t

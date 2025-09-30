@@ -23,16 +23,17 @@ class EnvelopeWriter : public IAsyncEnvelope, public std::enable_shared_from_thi
 {
 public:
   explicit EnvelopeWriter(int fd);
-
-  auto send(const tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status;
-  bool flush();
-
-public:
   EnvelopeWriter(EnvelopeWriter const &) = delete;
-  void operator=(EnvelopeWriter const &) = delete;
+  auto operator=(EnvelopeWriter const &) -> EnvelopeWriter & = delete;
+  EnvelopeWriter(EnvelopeWriter &&) = delete;
+  auto operator=(EnvelopeWriter &&) -> EnvelopeWriter & = delete;
+  ~EnvelopeWriter() = default;
+
+  auto send(const tkm::msg::Envelope &envelope, const struct sockaddr *destAddr = nullptr, socklen_t addrLen = 0) -> IAsyncEnvelope::Status;
+  auto flush(const struct sockaddr *destAddr = nullptr, socklen_t addrLen = 0) -> bool;
 
 private:
-  bool flushInternal();
+  auto flushInternal(const struct sockaddr *destAddr, socklen_t addrLen) -> bool;
 };
 
 } // namespace tkm
