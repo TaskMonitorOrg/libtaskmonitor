@@ -29,8 +29,11 @@ public:
   auto operator=(EnvelopeWriter &&) -> EnvelopeWriter & = delete;
   ~EnvelopeWriter() = default;
 
-  auto send(const tkm::msg::Envelope &envelope, const struct sockaddr *destAddr = nullptr, socklen_t addrLen = 0) -> IAsyncEnvelope::Status;
-  auto flush(const struct sockaddr *destAddr = nullptr, socklen_t addrLen = 0) -> bool;
+  auto send(const tkm::msg::Envelope &envelope, const struct sockaddr *destAddr, socklen_t addrLen) -> IAsyncEnvelope::Status;
+  auto send(const tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status;
+
+  auto flush(const struct sockaddr *destAddr, socklen_t addrLen) -> bool;
+  auto flush() -> bool;
 
 private:
   auto flushInternal(const struct sockaddr *destAddr, socklen_t addrLen) -> bool;

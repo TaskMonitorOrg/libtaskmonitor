@@ -64,10 +64,20 @@ auto EnvelopeWriter::send(const tkm::msg::Envelope &envelope,
   return Status::Ok;
 }
 
+auto EnvelopeWriter::send(const tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status
+{
+  return send(envelope, nullptr, 0);
+}
+
 auto EnvelopeWriter::flush(const struct sockaddr *destAddr, socklen_t addrLen) -> bool
 {
   std::scoped_lock lk(m_mutex);
   return flushInternal(destAddr, addrLen);
+}
+
+auto EnvelopeWriter::flush() -> bool
+{
+  return flush(nullptr, 0);
 }
 
 auto EnvelopeWriter::flushInternal(const struct sockaddr *destAddr, socklen_t addrLen) -> bool

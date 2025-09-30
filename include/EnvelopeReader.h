@@ -29,7 +29,8 @@ public:
   auto operator=(EnvelopeReader &&) -> EnvelopeReader & = delete;
   ~EnvelopeReader() = default;
 
-  auto next(tkm::msg::Envelope &envelope, struct sockaddr *destAddr = nullptr, socklen_t addrLen = 0) -> IAsyncEnvelope::Status;
+  auto next(tkm::msg::Envelope &envelope, struct sockaddr *destAddr, socklen_t addrLen) -> IAsyncEnvelope::Status;
+  auto next(tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status;
 };
 
 } // namespace tkm

@@ -83,4 +83,9 @@ auto EnvelopeReader::next(tkm::msg::Envelope &envelope,
   return Status::Ok;
 }
 
+auto EnvelopeReader::next(tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status
+{
+  return next(envelope, nullptr, 0);
+}
+
 } // namespace tkm
