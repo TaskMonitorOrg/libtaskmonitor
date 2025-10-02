@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  *-
  * @date      2021-2022
- * @author    Alin Popa <alin.popa@fxdata.ro>
+ * @author    Alin Popa <alin.popa@triboo-tech.ro>
  * @copyright MIT
  * @brief     IAsyncEnvelope Class
  * @details   AsyncEnvelope interface
@@ -12,11 +12,11 @@
 #pragma once
 
 #include <fcntl.h>
-#include <memory>
 #include <mutex>
-#include <string.h>
 #include <string>
 #include <unistd.h>
+
+#include <sys/socket.h>
 
 namespace tkm
 {
@@ -29,14 +29,18 @@ public:
   enum class Status { Ok, Error, Again, EndOfFile };
 
 public:
-  explicit IAsyncEnvelope(const std::string &name, int fd)
-  : m_name(name)
+  explicit IAsyncEnvelope(std::string name, int fd)
+  : m_name(std::move(name))
   , m_fd(fd)
   {
     if (fd > 0) {
       fcntl(fd, F_SETFL, O_NONBLOCK);
     }
   }
+  IAsyncEnvelope(IAsyncEnvelope const &) = delete;
+  auto operator=(IAsyncEnvelope const &) -> IAsyncEnvelope & = delete;
+  IAsyncEnvelope(IAsyncEnvelope &&) = delete;
+  auto operator=(IAsyncEnvelope &&) -> IAsyncEnvelope & = delete;
 
   ~IAsyncEnvelope()
   {
@@ -48,9 +52,6 @@ public:
   }
 
 public:
-  IAsyncEnvelope(IAsyncEnvelope const &) = delete;
-  void operator=(IAsyncEnvelope const &) = delete;
-
   [[nodiscard]] auto getFD() const { return m_fd; }
   void resetFileDescriptor(int fd) { m_fd = fd; }
   void setCloseOnDelete(bool state) { m_closeFdOnDelete = state; }

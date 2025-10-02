@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  *-
  * @date      2021-2022
- * @author    Alin Popa <alin.popa@fxdata.ro>
+ * @author    Alin Popa <alin.popa@triboo-tech.ro>
  * @copyright MIT
  * @brief     Helper methods
  * @details   Verious helper methods

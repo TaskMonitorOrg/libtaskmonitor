@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  *-
  * @date      2021-2022
- * @author    Alin Popa <alin.popa@fxdata.ro>
+ * @author    Alin Popa <alin.popa@triboo-tech.ro>
  * @copyright MIT
  * @brief     Helper methods
  * @details   Verious helper methods
@@ -29,8 +29,8 @@ namespace tkm
 
 auto jnkHsh(const char *key) -> uint64_t;
 
-bool sendCollectorDescriptor(int fd, tkm::msg::collector::Descriptor &descriptor);
-bool readCollectorDescriptor(int fd, tkm::msg::collector::Descriptor &descriptor);
+auto sendCollectorDescriptor(int fd, tkm::msg::collector::Descriptor &descriptor) -> bool;
+auto readCollectorDescriptor(int fd, tkm::msg::collector::Descriptor &descriptor) -> bool;
 
 auto readLink(std::string const &path) -> std::string;
 auto getContextId(pid_t pid) -> uint64_t;

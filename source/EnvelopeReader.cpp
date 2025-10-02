@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  *-
  * @date      2021-2022
- * @author    Alin Popa <alin.popa@fxdata.ro>
+ * @author    Alin Popa <alin.popa@triboo-tech.ro>
  * @copyright MIT
  * @brief     EnvelopeReader Class
  * @details   IPC Envelope reader helper class
@@ -11,7 +11,6 @@
 
 #include <cerrno>
 #include <cstring>
-#include <sys/socket.h>
 #include <unistd.h>
 
 #include "EnvelopeReader.h"
