@@ -24,7 +24,7 @@ build:
     GIT_SUBMODULE_STRATEGY: recursive
   before_script:
     - apt update
-    - apt -y install build-essential cmake pkgconf libprotobuf-dev protobuf-compiler
+    - apt -y install build-essential cmake pkgconf libprotobuf-dev protobuf-compiler libgtest-dev
   script:
-    - mkdir build && cd build && cmake .. && make
+    - mkdir build && cd build && cmake -DWITH_TESTS=ON .. && make && ctest --output-on-failure
 

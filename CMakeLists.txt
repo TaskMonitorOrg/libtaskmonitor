@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10.0)
 project(libtaskmonitor
         LANGUAGES CXX
-        VERSION 1.1.3
+        VERSION 1.1.4
         DESCRIPTION "TaskMonitor interface library"
 )
 
@@ -13,6 +13,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+option(WITH_TESTS "Build test suite" N)
 option(WITH_TIDY "Build with clang-tidy" N)
 option(WITH_GCC_HARDEN_FLAGS "Build with GCC harden compile flags" N)
 
@@ -54,7 +55,6 @@ configure_file(
 protobuf_generate_cpp(COLLECTOR_SRCS COLLECTOR_HDRS proto/Collector.proto)
 protobuf_generate_cpp(MONITOR_SRCS MONITOR_HDRS proto/Monitor.proto)
 protobuf_generate_cpp(ENVELOPE_SRCS ENVELOPE_HDRS proto/Envelope.proto)
-protobuf_generate_cpp(CONTROL_SRCS CONTROL_HDRS proto/Control.proto)
 
 if(WITH_TIDY)
     set(CMAKE_CXX_CLANG_TIDY "clang-tidy")
@@ -99,11 +99,9 @@ add_library(${TARGET_NAME}_object OBJECT
     source/Helpers.cpp
     ${COLLECTOR_SRCS}
     ${MONITOR_SRCS}
-    ${CONTROL_SRCS}
     ${ENVELOPE_SRCS}
     ${COLLECTOR_HDRS}
     ${MONITOR_HDRS}
-    ${CONTROL_HDRS}
     ${ENVELOPE_HDRS}
 )
 add_library(${TARGET_NAME} SHARED $<TARGET_OBJECTS:${TARGET_NAME}_object>)
@@ -132,7 +130,6 @@ set(LIBTM_PUBLIC_HEADERS
     "${CMAKE_SOURCE_DIR}/include/taskmonitor.h"
     "${CMAKE_BINARY_DIR}/include/Helpers.h"
     "${CMAKE_BINARY_DIR}/Collector.pb.h"
-    "${CMAKE_BINARY_DIR}/Control.pb.h"
     "${CMAKE_BINARY_DIR}/Envelope.pb.h"
     "${CMAKE_BINARY_DIR}/Monitor.pb.h"
 )
@@ -157,6 +154,12 @@ target_include_directories(${TARGET_NAME}_object
     PRIVATE
         ${Protobuf_INCLUDE_DIRS}
 )
+
+# tests
+if(WITH_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
 
 # install
 install(FILES ${CMAKE_BINARY_DIR}/libtaskmonitor.pc 
@@ -184,5 +187,6 @@ install(EXPORT tkm-config
 
 # Status reporting
 message (STATUS "CMAKE_BUILD_TYPE: "        ${CMAKE_BUILD_TYPE})
+message (STATUS "WITH_TESTS: "              ${WITH_TESTS})
 message (STATUS "WITH_TIDY: "               ${WITH_TIDY})
 message (STATUS "WITH_GCC_HARDEN_FLAGS: "   ${WITH_GCC_HARDEN_FLAGS})

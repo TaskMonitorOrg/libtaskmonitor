@@ -1,3 +1,19 @@
+libtaskmonitor (1.1.4) master; urgency=medium
+
+  * Remove deprecated control interfaces
+  * Optimize envelope reader and writer for batched messages
+  * Resume envelope flush as soon as the peer reads data
+  * Fix size limit and error handling in envelope reader and writer
+  * Add unit tests for envelope reader and writer
+
+ -- Alin Popa <alin.popa@triboo-tech.ro>  Sun, 13 Dec 2026 18:42:29 +0200
+
+libtaskmonitor (1.1.3) master; urgency=medium
+
+  * Add support for connection less socket communication
+
+ -- Alin Popa <alin.popa@triboo-tech.ro>  Tue, 30 Sep 2025 12:00:00 +0300
+
 libtaskmonitor (1.1.2) master; urgency=medium
 
   * Add libtkm version string in SessionInfo

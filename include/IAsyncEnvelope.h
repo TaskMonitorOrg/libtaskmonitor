@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <fcntl.h>
 #include <mutex>
 #include <string>
@@ -23,12 +24,19 @@ namespace tkm
 
 constexpr size_t GAsyncBufferSize = 524288;
 
+// Wire format: varint32(N) | N bytes of envelope | padding. The frame size is always N + 8, the
+// envelope follows the varint directly and the unused header bytes are left at the end as padding.
+constexpr size_t GAsyncHeaderSize = sizeof(uint64_t);
+constexpr size_t GAsyncMaxEnvelopeSize = GAsyncBufferSize - GAsyncHeaderSize;
+
 class IAsyncEnvelope
 {
 public:
   enum class Status { Ok, Error, Again, EndOfFile };
 
 public:
+  // The buffer is intentionally not initialized, so its memory is committed only when used
+  // NOLINTNEXTLINE(hicpp-member-init)
   explicit IAsyncEnvelope(std::string name, int fd)
   : m_name(std::move(name))
   , m_fd(fd)
@@ -60,15 +68,19 @@ protected:
   void bufferReset()
   {
     m_bufferOffset = 0;
+    m_bufferBegin = 0;
   }
 
 protected:
   std::string m_name{};
   int m_fd = -1;
   std::mutex m_mutex;
-  size_t m_bufferOffset = 0;
+  size_t m_bufferOffset = 0; // End of valid data in buffer
   bool m_closeFdOnDelete = false;
-  unsigned char m_buffer[GAsyncBufferSize]{};
+  unsigned char m_buffer[GAsyncBufferSize];
+  // Start of unread data in buffer. Uses the padding after m_buffer, so on 64 bit targets the size
+  // and the layout of the class are the same as before this member was added.
+  uint32_t m_bufferBegin = 0;
 };
 
 } // namespace tkm

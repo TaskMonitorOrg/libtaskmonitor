@@ -16,6 +16,5 @@
 #include <taskmonitor/EnvelopeWriter.h>
 
 #include <taskmonitor/Collector.pb.h>
-#include <taskmonitor/Control.pb.h>
 #include <taskmonitor/Envelope.pb.h>
 #include <taskmonitor/Monitor.pb.h>

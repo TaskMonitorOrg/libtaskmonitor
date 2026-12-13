@@ -1,5 +1,4 @@
 usr/include/taskmonitor/Collector.pb.h
-usr/include/taskmonitor/Control.pb.h
 usr/include/taskmonitor/Envelope.pb.h
 usr/include/taskmonitor/EnvelopeReader.h
 usr/include/taskmonitor/EnvelopeWriter.h

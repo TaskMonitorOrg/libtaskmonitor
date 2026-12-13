@@ -18,3 +18,7 @@ TaskMonitor library depends on the following libraries:
 
 ## Build
 `mkdir build && cd build && cmake .. && make `
+
+## Tests
+The unit tests depend on [GoogleTest](https://github.com/google/googletest) and are not built by default:    
+`mkdir build && cd build && cmake -DWITH_TESTS=ON .. && make && ctest --output-on-failure`

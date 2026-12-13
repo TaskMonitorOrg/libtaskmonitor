@@ -1,7 +1,7 @@
 /*-
  * SPDX-License-Identifier: MIT
  *-
- * @date      2021-2022
+ * @date      2021-2026
  * @author    Alin Popa <alin.popa@triboo-tech.ro>
  * @copyright MIT
  * @brief     Helper methods

@@ -27,8 +27,13 @@ public:
   auto operator=(EnvelopeReader &&) -> EnvelopeReader & = delete;
   ~EnvelopeReader() = default;
 
+  // Buffered messages are returned first, without reading the socket. In this case destAddr is not
+  // updated, so it keeps the address of the datagram which contained the message.
   auto next(tkm::msg::Envelope &envelope, struct sockaddr *destAddr, socklen_t addrLen) -> IAsyncEnvelope::Status;
   auto next(tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status;
+
+private:
+  auto parseBuffer(tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status;
 };
 
 } // namespace tkm

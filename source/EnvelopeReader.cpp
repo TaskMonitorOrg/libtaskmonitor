@@ -14,7 +14,7 @@
 #include <unistd.h>
 
 #include "EnvelopeReader.h"
-#include <google/protobuf/io/zero_copy_stream_impl.h>
+#include <google/protobuf/io/coded_stream.h>
 
 namespace pbio = google::protobuf::io;
 
@@ -32,51 +32,70 @@ auto EnvelopeReader::next(tkm::msg::Envelope &envelope,
 {
   std::scoped_lock lk(m_mutex);
 
-  auto retVal = ::recvfrom(m_fd,
-                           m_buffer + m_bufferOffset,
-                           sizeof(m_buffer) - m_bufferOffset,
-                           MSG_DONTWAIT,
-                           destAddr,
-                           &addrLen);
-  if (retVal < 0) {
-    if (errno == EWOULDBLOCK || (EWOULDBLOCK != EAGAIN && errno == EAGAIN)) {
-      if (m_bufferOffset == 0) {
-        return Status::Again;
+  while (true) {
+    const auto status = parseBuffer(envelope);
+    if (status != Status::Again) {
+      return status;
+    }
+
+    // Only a partial message can be left in the buffer. Move it to the front, so we always have
+    // space for the rest of it.
+    if (m_bufferBegin > 0) {
+      m_bufferOffset -= m_bufferBegin;
+      memmove(m_buffer, m_buffer + m_bufferBegin, m_bufferOffset);
+      m_bufferBegin = 0;
+    }
+
+    const auto retVal = ::recvfrom(m_fd,
+                                   m_buffer + m_bufferOffset,
+                                   sizeof(m_buffer) - m_bufferOffset,
+                                   MSG_DONTWAIT,
+                                   destAddr,
+                                   &addrLen);
+    if (retVal < 0) {
+      if (errno == EINTR) {
+        continue;
       }
-    } else {
-      return Status::Error;
+      return (errno == EAGAIN) ? Status::Again : Status::Error;
     }
-  } else if (retVal == 0) {
-    if (m_bufferOffset == 0) {
-      return Status::EndOfFile;
+    if (retVal == 0) {
+      return Status::EndOfFile; // A partial message in buffer cannot be completed anymore
     }
-  } else {
     m_bufferOffset += static_cast<size_t>(retVal);
   }
+}
 
-  // Check if we have a complete envelope
-  pbio::ArrayInputStream inputArray(m_buffer, static_cast<int>(m_bufferOffset));
-  pbio::CodedInputStream codedInput(&inputArray);
-  uint32_t messageSize;
+auto EnvelopeReader::parseBuffer(tkm::msg::Envelope &envelope) -> IAsyncEnvelope::Status
+{
+  const auto *data = m_buffer + m_bufferBegin;
+  const auto available = m_bufferOffset - m_bufferBegin;
 
-  codedInput.ReadVarint32(&messageSize);
-  if ((messageSize + sizeof(uint64_t)) > m_bufferOffset) {
+  // The smallest frame has the header size, so the varint is complete after this check
+  if (available < GAsyncHeaderSize) {
+    return Status::Again;
+  }
+
+  pbio::CodedInputStream header(data, static_cast<int>(GAsyncHeaderSize));
+  uint32_t messageSize = 0;
+  if (!header.ReadVarint32(&messageSize) || messageSize > GAsyncMaxEnvelopeSize) {
+    bufferReset();
+    return Status::Error; // Invalid header or a message which never fits in our buffer
+  }
+
+  const auto frameSize = messageSize + GAsyncHeaderSize;
+  if (available < frameSize) {
     return Status::Again; // We don't have the complete message
   }
 
-  codedInput.PushLimit(static_cast<int>(messageSize));
-  if (!envelope.ParseFromCodedStream(&codedInput)) {
+  if (!envelope.ParseFromArray(data + header.CurrentPosition(), static_cast<int>(messageSize))) {
     bufferReset();
     return Status::Error;
   }
 
-  if ((messageSize + sizeof(uint64_t)) < m_bufferOffset) {
-    memmove(m_buffer,
-            m_buffer + (sizeof(uint64_t) + messageSize),
-            (m_bufferOffset - (sizeof(uint64_t) + messageSize)));
-    m_bufferOffset -= messageSize + sizeof(uint64_t);
-  } else {
+  if (available == frameSize) {
     bufferReset();
+  } else {
+    m_bufferBegin += static_cast<uint32_t>(frameSize);
   }
 
   return Status::Ok;
