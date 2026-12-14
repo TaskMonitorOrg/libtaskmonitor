@@ -1,3 +1,7 @@
+* Mon Dec 14 2026 Alin Popa <alin.popa@triboo-tech.ro> - 1.2.0
+- Remove collector request messages for data. Collector no longer poll for data
+- Add Logger interfaces and reference class
+
 * Sun Dec 13 2026 Alin Popa <alin.popa@triboo-tech.ro> - 1.1.4
 - Remove deprecated control interfaces
 - Optimize envelope reader and writer for batched messages
