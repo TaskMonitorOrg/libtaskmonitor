@@ -19,6 +19,8 @@
 #include <mutex>
 #include <string>
 
+#include <fcntl.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
@@ -92,12 +94,14 @@ auto ensureConnected() -> bool
   return true;
 }
 
-void sendDatagram(const string &data)
+enum class SendStatus { Sent, QueueFull, Failed };
+
+auto sendDatagram(const string &data) -> SendStatus
 {
   // If the server was restarted the first send fails, so reconnect and retry once
   for (int attempt = 0; attempt < 2; attempt++) {
     if (!ensureConnected()) {
-      return;
+      return SendStatus::Failed;
     }
 
     ssize_t ret = -1;
@@ -105,13 +109,53 @@ void sendDatagram(const string &data)
       ret = ::send(connFd, data.data(), data.size(), MSG_NOSIGNAL);
     } while (ret < 0 && errno == EINTR);
 
-    // Drop the entry if the server queue is full or the entry is too large for a datagram.
-    // The connection is still valid and the application must not block on logging.
-    if (ret >= 0 || errno == EAGAIN || errno == ENOBUFS || errno == EMSGSIZE) {
-      return;
+    if (ret >= 0) {
+      return SendStatus::Sent;
+    }
+    // The connection is still valid if the server queue is full or if the entry is too large for a
+    // datagram
+    if (errno == EAGAIN) {
+      return SendStatus::QueueFull;
+    }
+    if (errno == ENOBUFS || errno == EMSGSIZE) {
+      return SendStatus::Failed;
     }
     closeConnection();
   }
+  return SendStatus::Failed;
+}
+
+auto waitWritable(int fd, std::chrono::steady_clock::time_point deadline) -> bool
+{
+  using std::chrono::milliseconds;
+
+  while (true) {
+    const auto timeLeft =
+        std::chrono::ceil<milliseconds>(deadline - std::chrono::steady_clock::now()).count();
+    if (timeLeft <= 0) {
+      return false;
+    }
+
+    pollfd pfd{};
+    pfd.fd = fd;
+    pfd.events = POLLOUT;
+    const auto count = ::poll(&pfd, 1, static_cast<int>(timeLeft));
+    if (count > 0) {
+      return true; // a connection error is reported by the next send
+    }
+    if (count < 0 && errno != EINTR) {
+      return false;
+    }
+  }
+}
+
+template <class Clock>
+auto getTimeSec() -> uint64_t
+{
+  using std::chrono::duration_cast;
+  using std::chrono::seconds;
+  return static_cast<uint64_t>(
+      duration_cast<seconds>(Clock::now().time_since_epoch()).count());
 }
 
 } // namespace
@@ -127,31 +171,67 @@ void Logger::Message::print()
   }
 
   const int savedErrno = errno; // logging should not alter the caller errno
+  Entry entry;
+  entry.type = m_type;
+  entry.message = m_stream.str();
+  // The application must not block on logging, the entry is dropped if it cannot be sent now
+  Logger::sendEntry(entry);
+  errno = savedErrno;
+}
+
+Logger::Entry::Entry()
+: cpid(::getpid())
+, systemTimeSec(getTimeSec<std::chrono::system_clock>())
+, monotonicTimeSec(getTimeSec<std::chrono::steady_clock>())
+{
+}
+
+auto Logger::sendEntry(const Entry &entry, std::chrono::milliseconds timeout) -> bool
+{
+  const auto deadline = std::chrono::steady_clock::now() + timeout;
+  string data;
+
   {
     std::lock_guard<std::mutex> lock(connMutex);
 
-    if (ensureConnected()) {
-      using std::chrono::duration_cast;
-      using std::chrono::seconds;
+    if (!ensureConnected()) {
+      return false;
+    }
 
-      msg::logger::LogEntry entry;
-      entry.set_app_name(m_appId);
-      entry.set_pid(static_cast<uint32_t>(::getpid()));
-      entry.set_cid(0); // updated by taskmonitor before forwarding to collector
-      entry.set_prio(toPriority(m_type));
-      entry.set_message(m_stream.str());
-      entry.set_system_time_sec(static_cast<uint64_t>(
-          duration_cast<seconds>(std::chrono::system_clock::now().time_since_epoch()).count()));
-      entry.set_monotonic_time_sec(static_cast<uint64_t>(
-          duration_cast<seconds>(std::chrono::steady_clock::now().time_since_epoch()).count()));
-
-      string data;
-      if (entry.SerializeToString(&data)) {
-        sendDatagram(data);
-      }
+    msg::logger::LogEntry logEntry;
+    logEntry.set_app_name(entry.appName.empty() ? m_appId : entry.appName);
+    logEntry.set_cpid(static_cast<uint32_t>(entry.cpid));
+    logEntry.set_pid(0); // updated by taskmonitor with root context PID before forwarding to collector
+    logEntry.set_cid(0); // updated by taskmonitor before forwarding to collector
+    logEntry.set_prio(toPriority(entry.type));
+    logEntry.set_message(entry.message);
+    logEntry.set_system_time_sec(entry.systemTimeSec);
+    logEntry.set_monotonic_time_sec(entry.monotonicTimeSec);
+    if (!logEntry.SerializeToString(&data)) {
+      return false;
     }
   }
-  errno = savedErrno;
+
+  while (true) {
+    int waitFd = -1;
+    {
+      std::lock_guard<std::mutex> lock(connMutex);
+      const auto status = sendDatagram(data);
+      if (status != SendStatus::QueueFull || timeout.count() <= 0) {
+        return status == SendStatus::Sent;
+      }
+      // Wait without the lock to not block other threads. They can close the connection.
+      waitFd = ::fcntl(connFd, F_DUPFD_CLOEXEC, 0);
+    }
+    if (waitFd < 0) {
+      return false;
+    }
+    const bool writable = waitWritable(waitFd, deadline);
+    ::close(waitFd);
+    if (!writable) {
+      return false;
+    }
+  }
 }
 
 void Logger::connectLogger(const string &appId, const string &sockPath)

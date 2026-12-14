@@ -22,3 +22,4 @@ endfunction()
 
 add_module_test(GTestEnvelopeReader)
 add_module_test(GTestEnvelopeWriter)
+add_module_test(GTestLogger)
