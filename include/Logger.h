@@ -60,13 +60,13 @@ public:
     friend class Logger;
   };
 
-  static auto verbose() -> Message { return Message{Message::Type::Verbose}; }
-  static auto debug() -> Message { return Message{Message::Type::Debug}; }
-  static auto info() -> Message { return Message{Message::Type::Info}; }
-  static auto notice() -> Message { return Message{Message::Type::Notice}; }
-  static auto warn() -> Message { return Message{Message::Type::Warn}; }
-  static auto error() -> Message { return Message{Message::Type::Error}; }
-  static auto fatal() -> Message { return Message{Message::Type::Fatal}; }
+  static auto sendLogVerbose() -> Message { return Message{Message::Type::Verbose}; }
+  static auto sendLogDebug() -> Message { return Message{Message::Type::Debug}; }
+  static auto sendLogInfo() -> Message { return Message{Message::Type::Info}; }
+  static auto sendLogNotice() -> Message { return Message{Message::Type::Notice}; }
+  static auto sendLogWarn() -> Message { return Message{Message::Type::Warn}; }
+  static auto sendLogError() -> Message { return Message{Message::Type::Error}; }
+  static auto sendLogFatal() -> Message { return Message{Message::Type::Fatal}; }
 
   static void connectLogger(const std::string &appId, const std::string &sockPath = "/run/taskmonitor/logger.sock");
   static void setLogLevel(const Message::Type level) { m_level = level; };
@@ -87,13 +87,5 @@ private:
   static std::string m_appId;
   static Message::Type m_level;
 };
-
-#define logVerbose() ::tkm::Logger::verbose()
-#define logDebug() ::tkm::Logger::debug()
-#define logInfo() ::tkm::Logger::info()
-#define logNotice() ::tkm::Logger::notice()
-#define logWarn() ::tkm::Logger::warn()
-#define logError() ::tkm::Logger::error()
-#define logFatal() ::tkm::Logger::fatal()
 
 } // namespace tkm
