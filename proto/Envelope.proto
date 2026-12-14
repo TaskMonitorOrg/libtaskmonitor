@@ -9,7 +9,7 @@ message Envelope {
         Any = 0;
         Monitor = 1;
         Collector = 2;
-        Control = 3;
+        Logger = 3;
     }
     Recipient origin = 1;
     Recipient target = 2;

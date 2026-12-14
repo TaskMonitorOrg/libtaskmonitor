@@ -1,7 +1,7 @@
 /*-
  * SPDX-License-Identifier: MIT
  *-
- * @date      2021-2022
+ * @date      2021-2026
  * @author    Alin Popa <alin.popa@triboo-tech.ro>
  * @copyright MIT
  * @brief     TaskMonitor library global include
@@ -16,5 +16,6 @@
 #include <taskmonitor/EnvelopeWriter.h>
 
 #include <taskmonitor/Collector.pb.h>
+#include <taskmonitor/Logger.pb.h>
 #include <taskmonitor/Envelope.pb.h>
 #include <taskmonitor/Monitor.pb.h>

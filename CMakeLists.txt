@@ -53,6 +53,7 @@ configure_file(
 
 # protobuf
 protobuf_generate_cpp(COLLECTOR_SRCS COLLECTOR_HDRS proto/Collector.proto)
+protobuf_generate_cpp(LOGGER_SRCS LOGGER_HDRS proto/Logger.proto)
 protobuf_generate_cpp(MONITOR_SRCS MONITOR_HDRS proto/Monitor.proto)
 protobuf_generate_cpp(ENVELOPE_SRCS ENVELOPE_HDRS proto/Envelope.proto)
 
@@ -98,9 +99,11 @@ add_library(${TARGET_NAME}_object OBJECT
     source/EnvelopeWriter.cpp
     source/Helpers.cpp
     ${COLLECTOR_SRCS}
+    ${LOGGER_SRCS}
     ${MONITOR_SRCS}
     ${ENVELOPE_SRCS}
     ${COLLECTOR_HDRS}
+    ${LOGGER_HDRS}
     ${MONITOR_HDRS}
     ${ENVELOPE_HDRS}
 )
@@ -130,6 +133,7 @@ set(LIBTM_PUBLIC_HEADERS
     "${CMAKE_SOURCE_DIR}/include/taskmonitor.h"
     "${CMAKE_BINARY_DIR}/include/Helpers.h"
     "${CMAKE_BINARY_DIR}/Collector.pb.h"
+    "${CMAKE_BINARY_DIR}/Logger.pb.h"
     "${CMAKE_BINARY_DIR}/Envelope.pb.h"
     "${CMAKE_BINARY_DIR}/Monitor.pb.h"
 )
