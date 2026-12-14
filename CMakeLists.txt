@@ -98,6 +98,7 @@ add_library(${TARGET_NAME}_object OBJECT
     source/EnvelopeReader.cpp
     source/EnvelopeWriter.cpp
     source/Helpers.cpp
+    source/Logger.cpp
     ${COLLECTOR_SRCS}
     ${LOGGER_SRCS}
     ${MONITOR_SRCS}
@@ -130,6 +131,7 @@ set(LIBTM_PUBLIC_HEADERS
     "${CMAKE_SOURCE_DIR}/include/IAsyncEnvelope.h"
     "${CMAKE_SOURCE_DIR}/include/EnvelopeReader.h"
     "${CMAKE_SOURCE_DIR}/include/EnvelopeWriter.h"
+    "${CMAKE_SOURCE_DIR}/include/Logger.h"
     "${CMAKE_SOURCE_DIR}/include/taskmonitor.h"
     "${CMAKE_BINARY_DIR}/include/Helpers.h"
     "${CMAKE_BINARY_DIR}/Collector.pb.h"

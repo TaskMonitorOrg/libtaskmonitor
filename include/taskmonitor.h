@@ -12,6 +12,7 @@
 #pragma once
 
 #include <taskmonitor/Helpers.h>
+#include <taskmonitor/Logger.h>
 #include <taskmonitor/EnvelopeReader.h>
 #include <taskmonitor/EnvelopeWriter.h>
 
