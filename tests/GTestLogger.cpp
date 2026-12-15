@@ -94,6 +94,8 @@ TEST_F(GTestLogger, Message)
   EXPECT_EQ(entry.message(), "value 1");
   EXPECT_GT(entry.system_time_sec(), 0U);
   EXPECT_GT(entry.monotonic_time_sec(), 0U);
+  EXPECT_LT(entry.system_time_usec(), 1000000U);
+  EXPECT_LT(entry.monotonic_time_usec(), 1000000U);
 }
 
 TEST_F(GTestLogger, Entry)
@@ -106,13 +108,17 @@ TEST_F(GTestLogger, Entry)
   EXPECT_EQ(first.cpid(), static_cast<uint32_t>(::getpid()));
   EXPECT_EQ(first.prio(), LogEntry::info);
   EXPECT_GT(first.system_time_sec(), 0U);
+  EXPECT_LT(first.system_time_usec(), 1000000U);
+  EXPECT_LT(first.monotonic_time_usec(), 1000000U);
 
   entry.appName = "other";
   entry.cpid = 42;
   entry.type = Logger::Message::Type::Fatal;
   entry.message = "forwarded";
   entry.systemTimeSec = 100;
+  entry.systemTimeUsec = 123456;
   entry.monotonicTimeSec = 10;
+  entry.monotonicTimeUsec = 654321;
   EXPECT_TRUE(Logger::sendEntry(entry));
   const auto second = receive();
   EXPECT_EQ(second.app_name(), "other");
@@ -120,7 +126,9 @@ TEST_F(GTestLogger, Entry)
   EXPECT_EQ(second.prio(), LogEntry::fatal);
   EXPECT_EQ(second.message(), "forwarded");
   EXPECT_EQ(second.system_time_sec(), 100U);
+  EXPECT_EQ(second.system_time_usec(), 123456U);
   EXPECT_EQ(second.monotonic_time_sec(), 10U);
+  EXPECT_EQ(second.monotonic_time_usec(), 654321U);
 }
 
 TEST_F(GTestLogger, QueueFull)

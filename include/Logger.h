@@ -72,8 +72,10 @@ public:
     pid_t cpid;
     Message::Type type = Message::Type::Info;
     std::string message; // has to be valid UTF-8 text
-    uint64_t systemTimeSec;
-    uint64_t monotonicTimeSec;
+    uint64_t systemTimeSec = 0;
+    uint32_t systemTimeUsec = 0; // microseconds component [0, 999999]
+    uint64_t monotonicTimeSec = 0;
+    uint32_t monotonicTimeUsec = 0; // microseconds component [0, 999999]
   };
 
   static auto sendLogVerbose() -> Message { return Message{Message::Type::Verbose}; }

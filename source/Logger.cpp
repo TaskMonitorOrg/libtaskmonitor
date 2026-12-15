@@ -149,13 +149,18 @@ auto waitWritable(int fd, std::chrono::steady_clock::time_point deadline) -> boo
   }
 }
 
+// Read the clock once and split the time into seconds and the microseconds component
 template <class Clock>
-auto getTimeSec() -> uint64_t
+void getTime(uint64_t &sec, uint32_t &usec)
 {
   using std::chrono::duration_cast;
-  using std::chrono::seconds;
-  return static_cast<uint64_t>(
-      duration_cast<seconds>(Clock::now().time_since_epoch()).count());
+  using std::chrono::microseconds;
+  constexpr uint64_t usecPerSec = 1000000;
+
+  const auto total = static_cast<uint64_t>(
+      duration_cast<microseconds>(Clock::now().time_since_epoch()).count());
+  sec = total / usecPerSec;
+  usec = static_cast<uint32_t>(total % usecPerSec);
 }
 
 } // namespace
@@ -181,9 +186,9 @@ void Logger::Message::print()
 
 Logger::Entry::Entry()
 : cpid(::getpid())
-, systemTimeSec(getTimeSec<std::chrono::system_clock>())
-, monotonicTimeSec(getTimeSec<std::chrono::steady_clock>())
 {
+  getTime<std::chrono::system_clock>(systemTimeSec, systemTimeUsec);
+  getTime<std::chrono::steady_clock>(monotonicTimeSec, monotonicTimeUsec);
 }
 
 auto Logger::sendEntry(const Entry &entry, std::chrono::milliseconds timeout) -> bool
@@ -206,7 +211,9 @@ auto Logger::sendEntry(const Entry &entry, std::chrono::milliseconds timeout) ->
     logEntry.set_prio(toPriority(entry.type));
     logEntry.set_message(entry.message);
     logEntry.set_system_time_sec(entry.systemTimeSec);
+    logEntry.set_system_time_usec(entry.systemTimeUsec);
     logEntry.set_monotonic_time_sec(entry.monotonicTimeSec);
+    logEntry.set_monotonic_time_usec(entry.monotonicTimeUsec);
     if (!logEntry.SerializeToString(&data)) {
       return false;
     }
