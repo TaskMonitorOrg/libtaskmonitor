@@ -1,4 +1,7 @@
-* Mon Dec 15 2026 Alin Popa <alin.popa@triboo-tech.ro> - 1.4.0
+* Thu Dec 15 2026 Alin Popa <alin.popa@triboo-tech.ro> - 1.4.1
+- Add usec logger time resolution
+
+* Thu Dec 15 2026 Alin Popa <alin.popa@triboo-tech.ro> - 1.4.0
 - Add NSTGID field in ProcInfoEntry to map log entry context in default namespace
 
 * Mon Dec 14 2026 Alin Popa <alin.popa@triboo-tech.ro> - 1.3.0
