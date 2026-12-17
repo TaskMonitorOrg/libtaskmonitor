@@ -5,7 +5,7 @@ project(libtaskmonitor
         DESCRIPTION "TaskMonitor interface library"
 )
 
-set(PROJECT_HOMEPAGE_URL "https://gitlab.com/taskmonitor/libtaskmonitor")
+set(PROJECT_HOMEPAGE_URL "https://github.com/TaskMonitorOrg/libtaskmonitor")
 
 # config
 set(TARGET_NAME "tkm")
