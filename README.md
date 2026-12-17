@@ -7,7 +7,7 @@ The interfaces are generated from protobuf interface files and all users of libt
 
 ## Download
 Clone this repository with:    
-`# git clone https://gitlab.com/taskmonitor/libtaskmonitor.git`
+`# git clone https://github.com/TaskMonitorOrg/libtaskmonitor.git`
 
 ## Dependencies
 TaskMonitor library depends on the following libraries:   
