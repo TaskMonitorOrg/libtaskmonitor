@@ -1,0 +1,65 @@
+# Builds the library and runs the unit tests for each pull request and each
+# push to main. Require the "unit-tests" check in the branch rules for main to
+# block merging when it fails.
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  unit-tests:
+    name: unit-tests
+    runs-on: ubuntu-24.04
+    container: debian:latest
+    timeout-minutes: 30
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get -y install git ca-certificates build-essential cmake pkgconf libprotobuf-dev protobuf-compiler libgtest-dev
+      - uses: actions/checkout@v7
+      # CMake reads the commit hash, and the checkout has another owner.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Build
+        run: |
+          cmake -S . -B build -DWITH_TESTS=ON
+          cmake --build build -j"$(nproc)"
+      - name: Run unit tests
+        run: ctest --test-dir build --output-on-failure
+
+  # Static security analysis; replaces the GitLab SAST template.
+  codeql:
+    name: codeql
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get -y install build-essential cmake pkgconf libprotobuf-dev protobuf-compiler
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: c-cpp
+          build-mode: manual
+      - name: Build
+        run: |
+          cmake -S . -B build
+          cmake --build build -j"$(nproc)"
+      - uses: github/codeql-action/analyze@v4
