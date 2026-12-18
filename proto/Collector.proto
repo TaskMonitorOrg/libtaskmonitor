@@ -1,5 +1,7 @@
 syntax = "proto3";
 
+import "Types.proto";
+
 import "google/protobuf/any.proto";
 
 package tkm.msg.collector;
@@ -15,6 +17,10 @@ message Status {
 
 message Descriptor {
     string id = 1;
+}
+
+message DataSources {
+    repeated tkm.msg.types.DataSourceType sources = 6;;
 }
 
 message Request {

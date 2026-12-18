@@ -35,7 +35,7 @@ namespace tkm
 namespace
 {
 
-using Priority = msg::logger::LogEntry::Priority;
+using Priority = msg::types::LogEntry::Priority;
 
 // Connection state, protected by connMutex
 std::mutex connMutex;
@@ -48,21 +48,21 @@ auto toPriority(Logger::Message::Type type) -> Priority
 {
   switch (type) {
   case Logger::Message::Type::Verbose:
-    return msg::logger::LogEntry::verbose;
+    return msg::types::LogEntry::verbose;
   case Logger::Message::Type::Debug:
-    return msg::logger::LogEntry::debug;
+    return msg::types::LogEntry::debug;
   case Logger::Message::Type::Info:
-    return msg::logger::LogEntry::info;
+    return msg::types::LogEntry::info;
   case Logger::Message::Type::Notice:
-    return msg::logger::LogEntry::notice;
+    return msg::types::LogEntry::notice;
   case Logger::Message::Type::Warn:
-    return msg::logger::LogEntry::warn;
+    return msg::types::LogEntry::warn;
   case Logger::Message::Type::Error:
-    return msg::logger::LogEntry::error;
+    return msg::types::LogEntry::error;
   case Logger::Message::Type::Fatal:
-    return msg::logger::LogEntry::fatal;
+    return msg::types::LogEntry::fatal;
   }
-  return msg::logger::LogEntry::info;
+  return msg::types::LogEntry::info;
 }
 
 void closeConnection()
@@ -203,7 +203,7 @@ auto Logger::sendEntry(const Entry &entry, std::chrono::milliseconds timeout) ->
       return false;
     }
 
-    msg::logger::LogEntry logEntry;
+    msg::types::LogEntry logEntry;
     logEntry.set_app_name(entry.appName.empty() ? m_appId : entry.appName);
     logEntry.set_cpid(static_cast<uint32_t>(entry.cpid));
     logEntry.set_pid(0); // updated by taskmonitor with root context PID before forwarding to collector

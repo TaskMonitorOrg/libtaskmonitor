@@ -26,7 +26,7 @@
 using std::chrono::milliseconds;
 using std::chrono::steady_clock;
 using tkm::Logger;
-using tkm::msg::logger::LogEntry;
+using tkm::msg::types::LogEntry;
 
 class GTestLogger : public ::testing::Test
 {

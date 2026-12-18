@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10.0)
 project(libtaskmonitor
         LANGUAGES CXX
-        VERSION 1.4.1
+        VERSION 1.5.0
         DESCRIPTION "TaskMonitor interface library"
 )
 
@@ -52,6 +52,7 @@ configure_file(
 )
 
 # protobuf
+protobuf_generate_cpp(TYPES_SRCS TYPES_HDRS proto/Types.proto)
 protobuf_generate_cpp(COLLECTOR_SRCS COLLECTOR_HDRS proto/Collector.proto)
 protobuf_generate_cpp(LOGGER_SRCS LOGGER_HDRS proto/Logger.proto)
 protobuf_generate_cpp(MONITOR_SRCS MONITOR_HDRS proto/Monitor.proto)
@@ -99,10 +100,12 @@ add_library(${TARGET_NAME}_object OBJECT
     source/EnvelopeWriter.cpp
     source/Helpers.cpp
     source/Logger.cpp
+    ${TYPES_SRCS}
     ${COLLECTOR_SRCS}
     ${LOGGER_SRCS}
     ${MONITOR_SRCS}
     ${ENVELOPE_SRCS}
+    ${TYPES_HDRS}
     ${COLLECTOR_HDRS}
     ${LOGGER_HDRS}
     ${MONITOR_HDRS}
@@ -134,6 +137,7 @@ set(LIBTM_PUBLIC_HEADERS
     "${CMAKE_SOURCE_DIR}/include/Logger.h"
     "${CMAKE_SOURCE_DIR}/include/taskmonitor.h"
     "${CMAKE_BINARY_DIR}/include/Helpers.h"
+    "${CMAKE_BINARY_DIR}/Types.pb.h"
     "${CMAKE_BINARY_DIR}/Collector.pb.h"
     "${CMAKE_BINARY_DIR}/Logger.pb.h"
     "${CMAKE_BINARY_DIR}/Envelope.pb.h"

@@ -63,8 +63,8 @@ public:
     friend class Logger;
   };
 
-  // Log entry with all fields available, used to forward messages from other sources. The entry is
-  // created with the current process ID and the current time.
+  // Log entry with all fields available, used to forward messages from other sources. 
+  // The entry is created with the current process ID and the current time.
   struct Entry {
     Entry();
 
